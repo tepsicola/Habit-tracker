@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ka"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>ჩემი ჩვევები</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#1c2430;--line:#c9d0da;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#12161d;--card:#1c222c;--ink:#eef1f5;--line:#3a4455}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,sans-serif;padding:calc(12px + env(safe-area-inset-top)) 10px 20px}
+button,input{font:inherit;color:var(--ink)}
+button{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+h1{margin:0 0 8px;font-size:1.4rem}
+.s{display:flex;gap:8px;align-items:center;margin-bottom:8px}.s input{flex:1;height:36px}.s span{width:6em}
+.wrap{overflow-x:auto;margin:10px 0}
+table{width:100%;min-width:900px;border-collapse:collapse;table-layout:fixed}
+th,td{border:1px solid var(--line);text-align:center;padding:0;height:34px;font-size:.75rem}
+th:first-child{width:170px;text-align:left;padding:0 4px;position:sticky;left:0;background:var(--card)}
+th:last-child{width:44px}
+td button{display:block;width:100%;height:33px;border:0;border-radius:0;padding:0;background:transparent}
+td button:disabled{opacity:.55}
+.today{outline:3px solid var(--ink);outline-offset:-3px}
+th button{padding:2px 7px;float:right}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+#colors button{width:34px;height:34px;border-radius:50%}
+#colors .on{outline:3px solid var(--ink)}
+</style></head><body>
+<h1 id="title"></h1>
+<div class="s"><span>თვე</span><button data-m="-1" aria-label="წინა თვე">‹</button><input type="range" id="m" min="0" max="11"><button data-m="1" aria-label="შემდეგი თვე">›</button></div>
+<div class="s"><span>წელი</span><button data-y="-1" aria-label="წინა წელი">‹</button><input type="range" id="y"><button data-y="1" aria-label="შემდეგი წელი">›</button></div>
+<button id="now">დღეს</button>
+<div class="wrap"><table id="t"></table></div>
+<div id="adder"><div class="row"><input id="name" placeholder="ახალი ჩვევა" style="padding:8px;background:var(--card);border:1px solid var(--line);border-radius:8px"><span class="row" id="colors" style="margin:0"></span><button id="add">დამატება</button></div></div>
+<div class="row"><button id="exp">ასლის შენახვა</button><button id="impb">ასლის აღდგენა</button><input type="file" id="imp" accept=".json" hidden></div>
+<p id="msg" role="status"></p>
+<script>
+const $=i=>document.getElementById(i),KEY='habits-v1';
+const C=['#e5484d','#f76b15','#ffc53d','#30a46c','#12a594','#0090ff','#8e4ec6','#d6409f'];
+const M=['იანვარი','თებერვალი','მარტი','აპრილი','მაისი','ივნისი','ივლისი','აგვისტო','სექტემბერი','ოქტომბერი','ნოემბერი','დეკემბერი'];
+const p=n=>String(n).padStart(2,'0'),mk=(y,m)=>y+'-'+p(m+1),dk=(y,m,d)=>mk(y,m)+'-'+p(d);
+const key=d=>dk(d.getFullYear(),d.getMonth(),d.getDate());
+let data={habits:[],marks:{}},canSave=true,color=C[0],sure=null;
+try{const r=localStorage.getItem(KEY);if(r)data=JSON.parse(r)}catch(e){canSave=false}
+let n=new Date(),Y=n.getFullYear(),Mo=n.getMonth(),stamp='';
+function save(){if(!canSave){$('msg').textContent='შენახვა ვერ ხერხდება.';return}try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){$('msg').textContent='ვერ შეინახა.'}}
+function editable(k){const t=new Date();if(k===key(t))return true;if(t.getHours()<3){t.setDate(t.getDate()-1);return k===key(t)}return false}
+function el(tag,text){const e=document.createElement(tag);if(text!=null)e.textContent=text;return e}
+function draw(){
+ n=new Date();stamp=key(n)+(n.getHours()<3);
+ const cur=mk(n.getFullYear(),n.getMonth()),view=mk(Y,Mo),days=new Date(Y,Mo+1,0).getDate();
+ $('title').textContent=M[Mo]+' '+Y;$('m').value=Mo;
+ const years=[n.getFullYear(),Y,...data.habits.map(h=>+h.from.slice(0,4))];
+ $('y').min=Math.min(...years)-5;$('y').max=Math.max(n.getFullYear()+1,Y);$('y').value=Y;
+ $('adder').hidden=view!==cur;
+ const head=el('tr');head.append(el('th','ჩვევა'));
+ for(let d=1;d<=days;d++){const h=el('th',d);if(dk(Y,Mo,d)===key(n))h.className='today';head.append(h)}
+ head.append(el('th','%'));
+ const rows=data.habits.filter(h=>h.from<=view&&(!h.to||view<h.to)).map(h=>{
+  const tr=el('tr'),th=el('th',h.name);th.style.borderLeft='8px solid '+h.color;
+  if(view===cur){const x=el('button',sure===h.id?'წავშალო?':'×');x.onclick=()=>{if(sure!==h.id){sure=h.id;draw();return}sure=null;if(h.from===cur)data.habits=data.habits.filter(a=>a!==h);else h.to=cur;save();draw()};th.append(x)}
+  tr.append(th);let done=0;
+  for(let d=1;d<=days;d++){const k=dk(Y,Mo,d),id=h.id+'|'+k,td=el('td'),b=el('button');
+   if(data.marks[id]){b.style.background=h.color;done++}
+   b.disabled=!editable(k);b.setAttribute('aria-label',h.name+' '+d);b.setAttribute('aria-pressed',!!data.marks[id]);
+   if(k===key(n))td.className='today';
+   b.onclick=()=>{if(!editable(k))return draw();if(data.marks[id])delete data.marks[id];else data.marks[id]=1;save();draw()};
+   td.append(b);tr.append(td)}
+  const passed=view<cur?days:view===cur?n.getDate():0;
+  tr.append(el('td',passed?Math.round(done/passed*100):'–'));return tr});
+ $('t').replaceChildren(head,...rows);
+}
+function move(y,m){const d=new Date(y,m,1);Y=d.getFullYear();Mo=d.getMonth();sure=null;draw()}
+$('m').oninput=e=>move(Y,+e.target.value);
+$('y').onchange=e=>move(+e.target.value,Mo);
+document.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>move(Y,Mo+ +b.dataset.m));
+document.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>move(Y+ +b.dataset.y,Mo));
+$('now').onclick=()=>{const t=new Date();move(t.getFullYear(),t.getMonth())};
+C.forEach((c,i)=>{const b=el('button');b.style.background=c;b.setAttribute('aria-label','ფერი '+(i+1));if(!i)b.className='on';b.onclick=()=>{color=c;[...$('colors').children].forEach(a=>a.className=a===b?'on':'')};$('colors').append(b)});
+$('add').onclick=()=>{const name=$('name').value.trim();if(!name)return;const t=new Date();data.habits.push({id:'h'+Date.now(),name,color,from:mk(t.getFullYear(),t.getMonth()),to:null});$('name').value='';save();draw()};
+$('exp').onclick=async()=>{const f=new File([JSON.stringify(data)],'habits-backup.json',{type:'application/json'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else{const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}catch(e){}};
+$('impb').onclick=()=>$('imp').click();
+let pending=null;
+$('imp').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());if(!Array.isArray(v.habits)||!v.marks)throw 0;const ids=new Set(data.habits.map(h=>h.id));data.habits.push(...v.habits.filter(h=>!ids.has(h.id)));Object.assign(data.marks,v.marks);save();draw();$('msg').textContent='აღდგენილია.'}catch(x){$('msg').textContent='ეს ფაილი ასლი არ არის.'}e.target.value=''};
+setInterval(()=>{const t=new Date();if(key(t)+(t.getHours()<3)!==stamp)draw()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+draw();
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').then(()=>navigator.serviceWorker.ready).then(()=>$('msg').textContent='მზადაა ოფლაინ მუშაობისთვის.').catch(()=>{});
+</script></body></html>
