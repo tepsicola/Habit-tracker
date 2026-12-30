@@ -1,3 +1,4 @@
-const C='habits-v1',F=['./','index.html','manifest.json','icon.png'];
-self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(F)).then(()=>self.skipWaiting())));
-self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(e.request,{ignoreSearch:true});if(hit)return hit;const r=await fetch(e.request);if(r.ok)c.put(e.request,r.clone());return r}))});
+const C='habits-v3',F=['./','index.html','manifest.json','icon.png'],FONT='https://fonts.googleapis.com/css2?family=Figtree:wght@400;700;900&family=Noto+Sans+Georgian:wght@400;700;900&display=swap';
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(async c=>{await c.addAll(F.map(u=>new Request(u,{cache:'reload'})));try{const r=await fetch(FONT);await c.put(FONT,r.clone());await c.addAll((await r.text()).match(/https:\/\/fonts\.gstatic[^)]+/g))}catch(x){}await self.skipWaiting()})));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('habits-')&&n!==C).map(n=>caches.delete(n))))));
+self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;e.respondWith(caches.open(C).then(async c=>{const hit=await c.match(e.request,{ignoreSearch:e.request.url.startsWith(self.location.origin),ignoreVary:true});if(hit)return hit;const r=await fetch(e.request);if(r.ok)c.put(e.request,r.clone());return r}))});
