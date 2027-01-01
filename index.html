@@ -46,17 +46,30 @@ svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-l
 #sheet{display:flex;flex-direction:column;height:100%;touch-action:pan-y}
 #year{align-self:flex-end;font-family:"HelveticaNeue-Thin","Helvetica Neue",Helvetica,sans-serif;font-weight:100;line-height:1;padding-top:3vh}
 #title{line-height:1.1}
+#title{font-size:max(5.2vw,36px)}
+#q{font-size:max(3.2vw,22px)}#a{font-size:max(1.8vw,14px)}
+#table{display:flex;align-items:flex-end;margin-top:8px}#table>*{flex:none}#scroll{flex:1;min-width:0;overflow-x:auto}
+#nums{width:max-content;line-height:1.6;margin:0}canvas{touch-action:pan-x pan-y}#sheet{touch-action:pan-x pan-y}
+#mode{width:58px!important;height:30px!important;margin:7px 4px;border:1px solid var(--ink);border-radius:15px;opacity:.6!important;display:flex;padding:2px}
+#mode i{width:24px;height:24px;display:flex;align-items:center;justify-content:center;transition:.2s}#mode.on i{transform:translateX(28px)}#mode svg{width:18px;height:18px}
+.dlg input{display:block;font:300 22px Helvetica,sans-serif;width:70vw;max-width:360px;padding:8px;margin-top:10px;border:0;border-bottom:1px solid var(--ink);background:none;color:var(--ink);-webkit-user-select:text;user-select:text}
+button.box.prev{height:auto;opacity:.85;text-align:left;font-size:12px}.prev span{display:block;padding:8px 14px 0;font-weight:400}
+.prev canvas{-webkit-mask-image:linear-gradient(#000 50%,transparent);mask-image:linear-gradient(#000 50%,transparent)}
+#body{flex:1;min-height:0;display:flex;gap:4px;padding:0 4px 12px 10px}#wrap{display:block;overflow-y:auto;padding:0}#wrap::-webkit-scrollbar{display:none}
+#pad{touch-action:pan-y}#bar{width:32px;display:flex;flex-direction:column}#bar button{height:32px}
+#track{flex:1;position:relative;border:1px solid var(--ink);border-radius:16px;opacity:.5;touch-action:none}
+#thumb{position:absolute;left:4px;right:4px;border-radius:12px;background:var(--ink)}
 </style></head><body>
 <div id="menu" class="screen"><h1></h1><div id="months"></div></div>
 <div id="page" class="screen" hidden>
-<nav><button id="back" aria-label="უკან"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pen on" aria-label="ფანქარი"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button><button class="era" aria-label="საშლელი"><svg viewBox="0 0 24 24"><path d="M3 16l10-10 7 7-7 7H7zM8 11l7 7M13 20h8"/></svg></button></nav>
+<nav><button id="back" aria-label="უკან"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="mode" aria-label="ხატვის რეჟიმი"><i></i></button><button class="pen" aria-label="ფანქარი"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button><button class="era" aria-label="საშლელი"><svg viewBox="0 0 24 24"><path d="M3 16l10-10 7 7-7 7H7zM8 11l7 7M13 20h8"/></svg></button></nav>
 <div id="sheet"><div id="year"></div><button id="title"></button>
-<main><div id="nums"></div><canvas id="grid"></canvas>
+<main><div id="table"><canvas id="names"></canvas><div id="scroll"><div id="nums"></div><canvas id="grid"></canvas></div></div>
 <div class="tools"><button id="minus">−</button><button id="plus">+</button></div>
 <button class="box" id="add">+</button><div id="notes"></div></main>
 <footer><div id="q"></div><div id="a"></div></footer></div></div>
-<div id="note" hidden><div class="sheet"><div class="bar"><button class="pen on" aria-label="ფანქარი"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button><button class="era" aria-label="საშლელი"><svg viewBox="0 0 24 24"><path d="M3 16l10-10 7 7-7 7H7zM8 11l7 7M13 20h8"/></svg></button><button id="nx">✕</button><button id="nd">✓</button></div><div id="wrap"><canvas id="pad"></canvas></div></div></div>
-<div id="ask" hidden><div class="dlg"><p></p><button id="no">არა</button><button id="yes"><b>დიახ</b></button></div></div>
+<div id="note" hidden><div class="sheet"><div class="bar"><button class="pen on" aria-label="ფანქარი"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button><button class="era" aria-label="საშლელი"><svg viewBox="0 0 24 24"><path d="M3 16l10-10 7 7-7 7H7zM8 11l7 7M13 20h8"/></svg></button><button id="nx">✕</button><button id="nd">✓</button></div><div id="body"><div id="wrap"><canvas id="pad"></canvas></div><div id="bar"><button id="up">▲</button><div id="track"><div id="thumb"></div></div><button id="down">▼</button></div></div></div></div>
+<div id="ask" hidden><div class="dlg"><p></p><input id="in" maxlength="30" hidden><button id="no">არა</button><button id="yes"><b>დიახ</b></button></div></div>
 <script>
 const $=s=>document.querySelector(s),INK='#232323';
 const M='January February March April May June July August September October November December'.split(' ');
@@ -64,69 +77,93 @@ const Q=[["Waste no more time arguing what a good man should be. Be one.","Marcu
 const db=new Promise((ok,no)=>{const r=indexedDB.open('habits-ink',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=no});
 const io=async(mode,f)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('kv',mode),r=f(t.objectStore('kv'));t.oncomplete=()=>ok(r.result);t.onerror=no})};
 const get=k=>io('readonly',s=>s.get(k)),set=(k,v)=>io('readwrite',s=>s.put(v,k));
-let year=new Date().getFullYear(),month=0,data,key,notes=[],cur,erasing=false,U=1,days=31,token=0;
+let year=new Date().getFullYear(),month=0,data,key,notes=[],cur,draw=false,zoom=1,erasing=false,U=1,days=31,token=0;
 
-function confirmBox(text){return new Promise(ok=>{$('#ask p').textContent=text;$('#ask').hidden=false;
- const done=v=>{$('#ask').hidden=true;ok(v)};$('#yes').onclick=()=>done(true);$('#no').onclick=()=>done(false)})}
+function ask(text,value){return new Promise(ok=>{const i=$('#in'),typing=value!==undefined;$('#ask p').textContent=text;i.hidden=!typing;i.value=value||'';
+ $('#no').textContent=typing?'გაუქმება':'არა';$('#yes').textContent=typing?'შენახვა':'დიახ';$('#ask').hidden=false;if(typing)i.focus();
+ const done=v=>{i.blur();$('#ask').hidden=true;ok(v)};$('#yes').onclick=()=>done(typing?i.value.trim():true);$('#no').onclick=()=>done(typing?null:false)})}
+const confirmBox=t=>ask(t);
 function size(c,w,h){const r=devicePixelRatio||1;c.width=w*r;c.height=h*r;c.style.width=w+'px';c.style.height=h+'px';const x=c.getContext('2d');x.scale(r,r);return x}
-const penW=()=>Math.max(1,innerWidth*.0135*.09);
+const penW=()=>Math.max(1.2,innerWidth*.0012);
 function strokes(x,list,u){x.strokeStyle=INK;x.lineWidth=penW();x.lineCap=x.lineJoin='round';
  for(const s of list){x.beginPath();x.moveTo(s[0]*u,s[1]*u);for(let i=0;i<s.length;i+=2)x.lineTo(s[i]*u+.01,s[i+1]*u);x.stroke()}}
-function drawGrid(){const c=$('#grid'),W=$('main').clientWidth;U=W/35;const w=U*(4+days),h=U*data.rows,x=size(c,w,h+1);
- x.strokeStyle=INK;x.globalAlpha=.7;x.lineWidth=.7;x.beginPath();
- for(let r=0;r<=data.rows;r++){x.moveTo(0,r*U+.5);x.lineTo(w,r*U+.5)}
- for(let i=0;i<=days;i++){const p=Math.min((4+i)*U,w-.5);x.moveTo(p,0);x.lineTo(p,h)}
- x.moveTo(.5,0);x.lineTo(.5,h);x.stroke();x.globalAlpha=1;strokes(x,data.ink,U);
- $('#nums').style.paddingLeft=4*U+'px';
+function part(c,from,n){const w=n*U,h=U*data.rows,x=size(c,w,h+1);x.save();x.translate(-from*U,0);
+ x.strokeStyle=x.fillStyle=INK;x.globalAlpha=.7;x.lineWidth=.7;x.beginPath();
+ for(let r=0;r<=data.rows;r++){x.moveTo(from*U,r*U+.5);x.lineTo(from*U+w,r*U+.5)}
+ const lines=from?Array.from({length:n+1},(_,i)=>4+i):[0,4];
+ for(const i of lines){const p=Math.max(from*U+.5,Math.min(i*U,from*U+w-.5));x.moveTo(p,0);x.lineTo(p,h)}x.stroke();x.globalAlpha=1;
+ x.textBaseline='middle';x.font=`300 ${U*.5}px "Helvetica Neue",Helvetica,"Noto Sans Georgian",sans-serif`;
+ if(!from)for(let r=0;r<data.rows;r++)x.fillText(data.names?.[r]||'',U*.2,(r+.52)*U,3.6*U);
+ x.lineWidth=penW();x.lineCap='round';x.beginPath();
+ for(const k in data.x){const[r,d]=k.split(',').map(Number),a=(4+d+.22)*U,b=(r+.22)*U,e=.56*U;x.moveTo(a,b);x.lineTo(a+e,b+e);x.moveTo(a+e,b);x.lineTo(a,b+e)}x.stroke();
+ strokes(x,data.ink,U);x.restore()}
+function drawGrid(){U=Math.max($('main').clientWidth/35,26)*zoom;part($('#names'),0,4);part($('#grid'),4,days);
+ $('#nums').style.fontSize=U*.46+'px';
  $('#nums').innerHTML=Array.from({length:days},(_,i)=>`<span style="width:${U}px">${String(i+1).padStart(2,'0')}</span>`).join('')}
+async function tap(e,from){if(draw)return;const b=e.currentTarget.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/U)+from,r=Math.floor((e.clientY-b.top)/U);
+ if(r<0||r>=data.rows||c>=4+days)return;const d=data,k=key;
+ if(c<4){const v=await ask('ჩვევა',d.names?.[r]||'');if(v===null)return;(d.names??={})[r]=v}
+ else{d.x??={};const id=r+','+(c-4);if(d.x[id])delete d.x[id];else d.x[id]=1}
+ await set(k,d);drawGrid()}
+$('#names').onclick=e=>tap(e,0);$('#grid').onclick=e=>tap(e,4);
 
 /* Pencil (ან მაუსი) წერს/შლის, თითი სქროლავს */
 const dense=(s,step)=>{const o=[s[0],s[1]];for(let i=2;i<s.length;i+=2){const a=s[i-2],b=s[i-1],n=Math.max(1,Math.ceil(Math.hypot(s[i]-a,s[i+1]-b)/step));for(let k=1;k<=n;k++)o.push(+(a+(s[i]-a)*k/n).toFixed(3),+(b+(s[i+1]-b)*k/n).toFixed(3))}return o};
-function pencil(c,unit,list,redraw,save){let s=null,down=false,last;
- const pos=p=>{const b=c.getBoundingClientRect();return[(p.clientX-b.left)/unit(),(p.clientY-b.top)/unit()].map(v=>+v.toFixed(3))};
+function pencil(c,unit,list,redraw,save,off=0,active=()=>true){let s=null,down=false,last;
+ const pos=p=>{const b=c.getBoundingClientRect();return[(p.clientX-b.left)/unit()+off,(p.clientY-b.top)/unit()].map(v=>+v.toFixed(3))};
  const rub=to=>{const r=5/unit(),path=dense([...last,...to],r/2),l=list();last=to;
   const hit=(x,y)=>{for(let i=0;i<path.length;i+=2)if(Math.hypot(x-path[i],y-path[i+1])<r)return true};
   const out=[];for(const st of l){const d=dense(st,r/3);let part=[],cutAny=false;
    for(let j=0;j<d.length;j+=2){if(hit(d[j],d[j+1])){cutAny=true;if(part.length)out.push(part);part=[]}else part.push(d[j],d[j+1])}
    if(!cutAny)out.push(st);else if(part.length)out.push(part)}
   l.splice(0,l.length,...out);redraw()};
- const begin=p=>{down=true;last=pos(p);if(erasing)rub(last);else{s=[...last];list().push(s);redraw()}};
+ const begin=p=>{if(!active())return;down=true;last=pos(p);if(erasing)rub(last);else{s=[...last];list().push(s);redraw()}};
  const move=p=>{if(!down)return;if(erasing)return rub(pos(p));const q=pos(p),x=c.getContext('2d'),u=unit();
-  x.strokeStyle=INK;x.lineWidth=penW();x.lineCap='round';x.beginPath();x.moveTo(s.at(-2)*u,s.at(-1)*u);x.lineTo(q[0]*u,q[1]*u);x.stroke();s.push(...q)};
+  x.strokeStyle=INK;x.lineWidth=penW();x.lineCap='round';x.beginPath();x.moveTo((s.at(-2)-off)*u,s.at(-1)*u);x.lineTo((q[0]-off)*u,q[1]*u);x.stroke();s.push(...q)};
  const end=()=>{if(down){down=false;save()}};
- const stylus=(e,f)=>{const t=[...e.changedTouches].find(t=>t.touchType==='stylus');if(t){e.preventDefault();f(t)}};
+ const stylus=(e,f)=>{const t=[...e.changedTouches].find(t=>t.touchType==='stylus');if(t&&active()){e.preventDefault();f(t)}};
  c.addEventListener('touchstart',e=>stylus(e,begin),{passive:false});
  c.addEventListener('touchmove',e=>stylus(e,move),{passive:false});
  for(const n of ['touchend','touchcancel'])c.addEventListener(n,e=>stylus(e,end),{passive:false});
  c.onmousedown=begin;c.onmousemove=move;addEventListener('mouseup',end)}
-pencil($('#grid'),()=>U,()=>data.ink,drawGrid,()=>set(key,data));
+for(const[id,off]of[['#names',0],['#grid',4]])pencil($(id),()=>U,()=>data.ink,drawGrid,()=>set(key,data),off,()=>draw);
 
 async function open(m){const t=++token;year+=Math.floor(m/12);month=(m+12)%12;const k=year+'-'+month;let d=await get(k);
- if(!d){d={rows:2,ink:[]};for(let i=month-1;i>=0;i--){const p=await get(year+'-'+i);if(p){d={rows:p.rows,ink:p.ink.filter(s=>s[0]<4)};break}}}
+ if(!d){d={rows:2,ink:[]};for(let i=month-1;i>=0;i--){const p=await get(year+'-'+i);if(p){d={rows:p.rows,names:{...p.names},ink:p.ink.filter(s=>s[0]<4)};break}}}
  if(t!==token)return;key=k;data=d;days=new Date(year,month+1,0).getDate();
- $('#menu').hidden=true;$('#page').hidden=false;$('#title').textContent=M[month];fitYear();
- $('#q').textContent='“'+Q[month][0]+'”';$('#a').textContent=Q[month][1];drawGrid();drawNotes()}
+ $('#menu').hidden=true;$('#page').hidden=false;$('#title').textContent=M[month];fitYear();$('#scroll').scrollLeft=0;
+ $('#q').textContent='“'+Q[month][0]+'”';$('#a').textContent=Q[month][1];drawGrid();drawNotes();const now=new Date();if(year===now.getFullYear()&&month===now.getMonth())$('#scroll').scrollLeft=(now.getDate()-4)*U}
 function fitYear(){const x=document.createElement('canvas').getContext('2d'),y=$('#year');
- x.font='700 100px Helvetica,Arial';const target=x.measureText('ary').width*innerWidth*.052/100;
+ x.font='700 100px Helvetica,Arial';const target=x.measureText('ary').width*parseFloat(getComputedStyle($('#title')).fontSize)/100;
  y.textContent=year;y.style.fontSize='100px';x.font='100 100px "Helvetica Neue",Helvetica,Arial';y.style.fontSize=100*target/x.measureText(year).width+'px'}
 function menu(){$('#menu h1').textContent=year;$('#page').hidden=true;$('#menu').hidden=false}
 $('#menu h1').textContent=year;
 M.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>open(i);$('#months').append(b)});
 $('#title').onclick=$('#back').onclick=menu;
 $('#plus').onclick=()=>{data.rows++;set(key,data);drawGrid()};
-$('#minus').onclick=async()=>{if(data.rows<2||!await confirmBox('ნამდვილად გსურთ ბოლო რიგის წაშლა?'))return;data.rows--;data.ink=data.ink.filter(s=>s[1]<data.rows);set(key,data);drawGrid()};
-const tool=e=>{erasing=e;document.querySelectorAll('.pen').forEach(b=>b.classList.toggle('on',!e));document.querySelectorAll('.era').forEach(b=>b.classList.toggle('on',e))};
-document.querySelectorAll('.pen').forEach(b=>b.onclick=()=>tool(false));document.querySelectorAll('.era').forEach(b=>b.onclick=()=>tool(true));
+$('#minus').onclick=async()=>{if(data.rows<2||!await confirmBox('ნამდვილად გსურთ ბოლო რიგის წაშლა?'))return;data.rows--;data.ink=data.ink.filter(s=>s[1]<data.rows);delete data.names?.[data.rows];for(const k in data.x)if(+k.split(',')[0]>=data.rows)delete data.x[k];set(key,data);drawGrid()};
+const marks=()=>{$('#mode').classList.toggle('on',draw);
+ $('#mode i').innerHTML=draw?$('.pen').innerHTML:'<svg viewBox="0 0 24 24"><path d="M4 4h16v16H4zM8 8l8 8M16 8l-8 8"/></svg>';
+ document.querySelectorAll('.pen,.era').forEach(b=>b.classList.toggle('on',(b.closest('#note')||draw)&&erasing===b.classList.contains('era')))};
+$('#mode').onclick=()=>{draw=!draw;marks()};
+document.querySelectorAll('.pen,.era').forEach(b=>b.onclick=()=>{erasing=b.classList.contains('era');if(!b.closest('#note'))draw=true;marks()});
+marks();
 
 function drawNotes(){const el=$('#notes');el.innerHTML='';for(const n of [...notes].sort((a,b)=>b.id-a.id)){
- const b=document.createElement('button');b.className='box';const c=document.createElement('canvas');b.append(c);el.append(b);
- const w=b.clientWidth-2,x=size(c,w,140);x.font='12px Helvetica';x.fillStyle=INK;x.fillText(new Date(n.id).toLocaleDateString('en-GB'),14,20);
- const u=Math.min(w,140/n.ratio);x.translate(0,24);x.scale(.83,.83);strokes(x,n.ink,u);b.onclick=()=>openNote(n)}}
-function drawPad(){const c=$('#pad'),x=size(c,parseFloat(c.style.width),parseFloat(c.style.height));strokes(x,cur.ink,c.clientWidth)}
-function fit(){const box=$('#wrap'),W=box.clientWidth-16,H=box.clientHeight-16,c=$('#pad');const w=Math.min(W,H/cur.ratio);size(c,w,w*cur.ratio);drawPad()}
-function openNote(n){$('#note').hidden=false;const b=$('#wrap');
- cur=n?{...n,ink:n.ink.map(s=>[...s])}:{id:Date.now(),ink:[],ratio:(b.clientHeight-16)/(b.clientWidth-16)};fit()}
-pencil($('#pad'),()=>$('#pad').clientWidth,()=>cur.ink,drawPad,()=>{});
+ const b=document.createElement('button'),t=document.createElement('span'),c=document.createElement('canvas');b.className='box prev';t.textContent=new Date(n.id).toLocaleDateString('en-GB');b.append(t,c);el.append(b);
+ const w=b.clientWidth,x=size(c,w,Math.min(180,Math.max(60,w*n.ratio)));strokes(x,n.ink,w);b.onclick=()=>openNote(n)}}
+const wrap=$('#wrap'),thumb=$('#thumb'),track=$('#track');
+function place(){const h=track.clientHeight,t=Math.max(40,h*wrap.clientHeight/wrap.scrollHeight),m=wrap.scrollHeight-wrap.clientHeight;thumb.style.height=t+'px';thumb.style.top=(m>0?wrap.scrollTop/m*(h-t):0)+'px'}
+wrap.onscroll=place;$('#up').onclick=()=>wrap.scrollBy({top:-200,behavior:'smooth'});$('#down').onclick=()=>wrap.scrollBy({top:200,behavior:'smooth'});
+const drag=e=>{const b=track.getBoundingClientRect(),t=thumb.offsetHeight,f=Math.min(1,Math.max(0,(e.clientY-b.top-t/2)/(b.height-t)));wrap.scrollTop=f*(wrap.scrollHeight-wrap.clientHeight)};
+track.onpointerdown=e=>{track.setPointerCapture(e.pointerId);drag(e)};track.onpointermove=e=>{if(track.hasPointerCapture(e.pointerId))drag(e)};
+function drawPad(){const c=$('#pad'),w=parseFloat(c.style.width),x=size(c,w,parseFloat(c.style.height));strokes(x,cur.ink,w)}
+function fit(){const w=wrap.clientWidth;size($('#pad'),w,w*cur.ratio);drawPad();place()}
+/* ბოლოში წერისას ფურცელი გრძელდება */
+function grow(){const low=Math.max(0,...cur.ink.flatMap(s=>s.filter((_,i)=>i%2))),view=wrap.clientHeight/wrap.clientWidth;if(low>cur.ratio-view*.3){cur.ratio=low+view*.6;fit()}}
+function openNote(n){$('#note').hidden=false;cur=n?{...n,ink:n.ink.map(s=>[...s])}:{id:Date.now(),ink:[],ratio:0};
+ cur.ratio=Math.max(cur.ratio,wrap.clientHeight/wrap.clientWidth);fit();wrap.scrollTop=0;marks()}
+pencil($('#pad'),()=>$('#pad').clientWidth,()=>cur.ink,drawPad,grow);
 $('#add').onclick=()=>openNote();
 async function closeNote(keep){if(!await confirmBox(keep?'ნამდვილად გსურთ დამახსოვრება?':'ნამდვილად გსურთ წაშლა?'))return;
  notes=notes.filter(n=>n.id!==cur.id);if(keep)notes.push(cur);await set('notes',notes);$('#note').hidden=true;drawNotes()}
@@ -135,14 +172,19 @@ $('#nd').onclick=()=>closeNote(true);$('#nx').onclick=()=>closeNote(false);
 const sheet=$('#sheet');let sx=null,sy,dx=0,axis,busy=false;
 const slide=(x,ms)=>{sheet.style.transition=ms?`transform ${ms}ms ease`:'none';sheet.style.transform=x?`translateX(${x}px)`:''};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-sheet.addEventListener('touchstart',e=>{const t=e.touches[0];sx=busy||t.touchType==='stylus'||e.touches.length>1?null:t.clientX;sy=t.clientY;dx=0;axis=null},{passive:true});
-sheet.addEventListener('touchmove',e=>{if(sx==null)return;const t=e.touches[0],x=t.clientX-sx,y=t.clientY-sy;
+sheet.addEventListener('touchstart',e=>{const t=e.touches[0],sc=$('#scroll'),scrolls=sc.contains(e.target)&&sc.scrollWidth>sc.clientWidth+2;sx=busy||scrolls||t.touchType==='stylus'||e.touches.length>1?null:t.clientX;sy=t.clientY;dx=0;axis=null},{passive:true});
+sheet.addEventListener('touchmove',e=>{if(sx==null||e.touches.length>1)return;const t=e.touches[0],x=t.clientX-sx,y=t.clientY-sy;
  if(!axis&&Math.hypot(x,y)>12)axis=Math.abs(x)>1.5*Math.abs(y)?'x':'y';
  if(axis==='x'){e.preventDefault();dx=x;slide(dx)}},{passive:false});
 async function release(){if(sx==null||axis!=='x')return;sx=null;const W=innerWidth;
  if(Math.abs(dx)<W*.35)return slide(0,200);
  busy=true;const d=dx<0?1:-1;slide(-d*W,220);await wait(220);await open(month+d);slide(d*W);sheet.offsetWidth;slide(0,220);await wait(220);busy=false}
 sheet.addEventListener('touchend',release);sheet.addEventListener('touchcancel',release);
+/* ორი თითით zoom */
+let gap=0,z0=1;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+sheet.addEventListener('touchstart',e=>{if(e.touches.length===2){gap=dist(e.touches);z0=zoom;sx=null;slide(0)}},{passive:true});
+sheet.addEventListener('touchmove',e=>{if(e.touches.length!==2||!gap)return;e.preventDefault();zoom=Math.min(2.5,Math.max(1,z0*dist(e.touches)/gap));drawGrid()},{passive:false});
+sheet.addEventListener('touchend',e=>{if(e.touches.length<2)gap=0});
 onresize=()=>{if(!$('#page').hidden){drawGrid();drawNotes()}if(!$('#note').hidden)fit()};
 get('notes').then(n=>notes=n||[]);
 navigator.storage?.persist?.();
