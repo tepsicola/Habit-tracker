@@ -84,16 +84,21 @@ button.box#add{height:auto;min-height:90px;font-size:15px;padding:16px;line-heig
 .prev div h4{padding:1.5% 3% 0;text-align:left}
 #panel button.sw{width:51px;height:31px;border-radius:16px;background:#8884;padding:2px;transition:.2s}.sw i{display:block;width:27px;height:27px;border-radius:50%;background:#fff;box-shadow:0 1px 4px #0005;transition:.2s}
 #panel button.sw.on{background:var(--ink)}.sw.on i{transform:translateX(20px);background:var(--bg)}.row{display:flex;justify-content:space-between;align-items:center}
+#note .bar{flex-wrap:nowrap;align-items:center}#note .bar button{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0;padding:0;flex:none}
+#table{padding-left:0}.h{left:0!important}#names{touch-action:pan-y}
+#text{bottom:auto;height:auto;font-weight:300;-webkit-user-select:text;user-select:text}#text *{-webkit-user-select:text;user-select:text}#text b,.prev b{font-weight:700}
+button.box#add{text-align:left;min-height:0;padding:14px 18px;font-size:14px}#add b{display:block;font-size:19px;font-weight:700}
+.del{position:absolute;left:18px;background:var(--ink)!important;color:var(--bg)!important;border-radius:6px;padding:0 12px;font-size:14px;z-index:2}
 </style></head><body>
 <div id="menu" class="screen"><h1></h1><div id="months"></div></div>
 <div id="page" class="screen" hidden>
 <nav><button id="back" aria-label="უკან"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button id="mode" aria-label="ხატვის რეჟიმი"><i></i></button><button class="pen" aria-label="ფანქარი"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button><button class="era" aria-label="საშლელი"><svg viewBox="0 0 24 24"><path d="M3 16l10-10 7 7-7 7H7zM8 11l7 7M13 20h8"/></svg></button></nav>
 <button id="burger" aria-label="მენიუ"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button><div id="sheet"><div id="pct"></div><div id="year"></div><button id="title"></button>
-<main><div id="table"><div id="br"></div><canvas id="names"></canvas><div id="scroll"><div id="nums"></div><canvas id="grid"></canvas></div></div><div id="events"></div>
-<div class="tools"><button id="minus">−</button><button id="plus">+</button><button id="br_" aria-label="[ ]">[ ]</button></div>
+<main><div id="table"><canvas id="names"></canvas><div id="scroll"><div id="nums"></div><canvas id="grid"></canvas></div></div><div id="events"></div>
+
 <canvas id="chart"></canvas><button class="box" id="add">+</button><div id="notes"></div></main>
 <footer><div id="q"></div><div id="a"></div></footer></div></div>
-<div id="note" hidden><div class="sheet"><div class="bar"><button class="mode"><b style="font:700 18px Helvetica">T</b></button><button class="pen on" aria-label="ფანქარი"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button><button class="era" aria-label="საშლელი"><svg viewBox="0 0 24 24"><path d="M3 16l10-10 7 7-7 7H7zM8 11l7 7M13 20h8"/></svg></button><button class="hd" style="width:44px;height:44px;font:700 18px Helvetica">B</button><button id="nx">✕</button><button id="nd">✓</button></div><div id="body"><div id="wrap"><div id="paper"><textarea id="text"></textarea><input id="head" maxlength="60" hidden><canvas id="pad"></canvas></div></div><div id="bar"><button id="up">▲</button><div id="track"><div id="thumb"></div></div><button id="down">▼</button></div></div></div></div>
+<div id="note" hidden><div class="sheet"><div class="bar"><button class="mode"><b style="font:700 18px Helvetica">T</b></button><button class="pen on" aria-label="ფანქარი"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button><button class="era" aria-label="საშლელი"><svg viewBox="0 0 24 24"><path d="M3 16l10-10 7 7-7 7H7zM8 11l7 7M13 20h8"/></svg></button><button class="hd" style="width:44px;height:44px;font:700 18px Helvetica">B</button><button id="nx">✕</button><button id="nd">✓</button></div><div id="body"><div id="wrap"><div id="paper"><div id="text"></div><canvas id="pad"></canvas></div></div><div id="bar"><button id="up">▲</button><div id="track"><div id="thumb"></div></div><button id="down">▼</button></div></div></div></div>
 <div id="panel" hidden></div><div id="ask" hidden><div class="dlg"><p></p><input id="in" maxlength="30" hidden><button id="no">არა</button><button id="yes"><b>დიახ</b></button></div></div>
 <script>
 const $=s=>document.querySelector(s);let INK='#232323';
@@ -135,41 +140,27 @@ function part(c,from,n){const w=n*U,h=U*data.rows,g=filled(),x=size(c,w,h+(g?U:0
  for(const k in data.x){const[r,d]=k.split(',').map(Number),a=(4+d+.22)*U,b=(r+.22)*U,e=.56*U;x.moveTo(a,b);x.lineTo(a+e,b+e);x.moveTo(a+e,b);x.lineTo(a,b+e)}x.stroke();
  if(from){x.globalAlpha=.6;x.fillStyle=getComputedStyle(document.documentElement).getPropertyValue('--bg');for(let d=elapsed();d<days;d++)x.fillRect((4+d)*U+.5,0,U,h);x.fillStyle=INK}
  if(!from)for(let r=0;r<data.rows;r++){x.globalAlpha=data.must?.[r]?1:.2;x.beginPath();x.arc(4*U-9,(r+.5)*U,3.5,0,7);x.fill()}x.globalAlpha=1;strokes(x,data.ink,U);if(g){x.globalAlpha=.25;x.lineWidth=.7;x.strokeRect(from*U+.5,h+.5,w-1,U-1);if(!from)x.fillText('+',22,h+U*.52)}x.restore()}
-function drawGrid(){U=Math.max(($('main').clientWidth-16)/35,26)*zoom;
+function drawGrid(){U=Math.max($('main').clientWidth/35,26)*zoom;document.querySelector('.del')?.remove();
  const ev=dates.filter(e=>e.d.slice(5,7)-1===month&&(e.y||+e.d.slice(0,4)===year));
  $('#nums').style.fontSize=U*.46+'px';$('#nums').innerHTML=Array.from({length:days},(_,i)=>`<span style="width:${U}px;opacity:${future(i+1)?.25:1}" class="${ev.some(e=>+e.d.slice(8)===i+1)?'ev':''}">${String(i+1).padStart(2,'0')}</span>`).join('');
  $('#names').style.marginTop=$('#nums').offsetHeight+'px';part($('#names'),0,4);part($('#grid'),4,days);
- $('#events').innerHTML=ev.map(e=>`<div>○ ${+e.d.slice(8)} · ${esc(e.t)}</div>`).join('');handles();brackets();chart()}
+ $('#events').innerHTML=ev.map(e=>`<div>○ ${+e.d.slice(8)} · ${esc(e.t)}</div>`).join('');handles();chart()}
 /* პროცენტი და დიაგრამა */
 const elapsed=()=>{const n=new Date(),a=year*12+month,b=n.getFullYear()*12+n.getMonth();return a<b?days:a>b?0:n.getDate()};
-function chart(){const rows=Object.keys(data.names||{}).filter(r=>data.names[r]&&r<data.rows),N=rows.length,last=elapsed(),h=5*U,W=$('main').clientWidth,x=size($('#chart'),W,h+16),L0=4*U,step=(W-L0)/days,y=v=>h-v/(N||1)*(h-8);
+function chart(){const rows=Object.keys(data.names||{}).filter(r=>data.names[r]&&r<data.rows),N=rows.length,last=elapsed(),h=2.5*U,W=$('main').clientWidth,x=size($('#chart'),W,h+16),L0=4*U,step=(W-L0)/days,y=v=>h-v/(N||1)*(h-8);
  let done=0,all_=0;for(const r of rows){const f=data.from?.[r]||1;all_+=Math.max(0,last-f+1);for(let d=f-1;d<last;d++)if(data.x?.[r+','+d])done++}
- $('#chart').style.display=N?'block':'none';if(!N)return;x.strokeStyle=x.fillStyle=INK;x.lineWidth=.5;x.globalAlpha=.07;x.beginPath();
- for(let i=1;i<=N;i++){x.moveTo(L0,y(i));x.lineTo(W,y(i))}for(let d=0;d<days;d++){x.moveTo(L0+(d+.5)*step,y(N));x.lineTo(L0+(d+.5)*step,h)}x.stroke();
+ $('#chart').style.display=N?'block':'none';if(!N)return;x.strokeStyle=x.fillStyle=INK;
  x.globalAlpha=.6;x.font='300 13px Helvetica';x.textAlign='right';if(all_)x.fillText(Math.round(done/all_*100)+'%',L0-4,h+8);x.lineWidth=1.5;
  for(const must of [false,true]){const set_=rows.filter(r=>!!data.must?.[r]===must);if(!set_.length)continue;x.globalAlpha=must?1:.25;
   const p=Array.from({length:last},(_,d)=>[L0+(d+.5)*step,y(set_.filter(r=>data.x?.[r+','+d]).length)]);x.beginPath();
-  p.forEach((q,i)=>{if(!i)return x.moveTo(...q);const a=p[i-1],m=(a[0]+q[0])/2;x.bezierCurveTo(m,a[1],m,q[1],...q)});x.stroke();
+  p.forEach((q,i)=>i?x.lineTo(...q):x.moveTo(...q));x.stroke();
   for(const q of p){x.beginPath();x.arc(...q,3,0,7);x.fill()}}}
-/* კატეგორიების ფრჩხილები */
-function brackets(){const b=$('#br'),g={};b.style.top=$('#names').offsetTop+'px';b.style.height=data.rows*U+'px';
- for(let r=0;r<data.rows;r++){const id=data.g?.[r];if(id)(g[id]??=[]).push(r)}
- b.innerHTML=Object.values(g).map(a=>`<i style="top:${a[0]*U+3}px;height:${(a.at(-1)-a[0]+1)*U-8}px"></i>`).join('')}
-const rowAt=e=>Math.max(0,Math.min(data.rows-1,Math.floor((e.clientY-$('#br').getBoundingClientRect().top)/U)));let from_=null;
-$('#br').onpointerdown=e=>{from_=rowAt(e);$('#br').setPointerCapture(e.pointerId)};
-function group(a,b){const g=data.g??={},old=g[a];
- if(a===b){for(const r in g)if(g[r]===old)delete g[r]}else{const id=Date.now();for(let r=a;r<=b;r++)g[r]=id}set(key,data);drawGrid()}
-$('#br').onpointerup=e=>{if(from_===null)return;const a=from_,b=rowAt(e);from_=null;group(Math.min(a,b),Math.max(a,b))};
-let pick=null;
-$('#br_').onclick=()=>{pick=pick===null?-1:null;$('#br_').classList.toggle('on',pick!==null);if(pick!==null)ask(L('Tap the first row of the group, then the last. Tap one row twice to remove its bracket. OK?','დააჭირე ჯგუფის პირველ რიგს, შემდეგ ბოლოს. ფრჩხილის მოსახსნელად ერთ რიგს ორჯერ დააჭირე. გასაგებია?'))};
-$('#br').addEventListener('touchstart',e=>e.stopPropagation());
 function edit(r){$('#name')?.remove();const i=document.createElement('input'),d=data,k=key;i.id='name';i.maxLength=30;i.value=d.names?.[r]||'';
- i.style.cssText=`left:36px;top:${$('#names').offsetTop+r*U+1}px;width:${4*U-22}px;height:${U-2}px;font-size:${Math.max(16,U*.5)}px`;
+ i.style.cssText=`left:20px;top:${$('#names').offsetTop+r*U+1}px;width:${4*U-22}px;height:${U-2}px;font-size:${Math.max(16,U*.5)}px`;
  $('#table').append(i);i.focus();i.oninput=()=>{(d.names??={})[r]=i.value;(d.from??={})[r]??=year*12+month===new Date().getFullYear()*12+new Date().getMonth()?elapsed():1;set(k,d)};i.onkeydown=e=>{if(e.key==='Enter')i.blur()};i.onblur=()=>{i.remove();if(k===key)drawGrid()}}
 function tap(e,from){const b=e.currentTarget.getBoundingClientRect(),c=Math.floor((e.clientX-b.left)/U)+from,r=Math.floor((e.clientY-b.top)/U);
  if(r===data.rows&&filled()){data.rows++;set(key,data);drawGrid();return edit(r)}
- if(r<0||r>=data.rows||c>=4+days)return;
- if(pick!==null){if(pick<0)pick=r;else{group(Math.min(pick,r),Math.max(pick,r));pick=null;$('#br_').classList.remove('on')}return}if(c<4){if(e.clientX-b.left>4*U-20){(data.must??={})[r]=!data.must[r];set(key,data);return drawGrid()}return edit(r)}
+ if(r<0||r>=data.rows||c>=4+days)return;if(c<4){if(e.clientX-b.left>4*U-20){(data.must??={})[r]=!data.must[r];set(key,data);return drawGrid()}return edit(r)}
  if(future(c-3))return;data.x??={};const id=r+','+(c-4);if(data.x[id])delete data.x[id];else data.x[id]=1;set(key,data);drawGrid()}
 /* რიგების გადაადგილება */
 function order(a,b){const o=[...Array(data.rows).keys()];o.splice(b,0,...o.splice(a,1));const to=[];o.forEach((old,i)=>to[old]=i);
@@ -182,6 +173,15 @@ function handles(){if(dragging!==null)return;document.querySelectorAll('.h').for
   h.onpointermove=e=>{if(dragging===null)return;const t=Math.max(0,Math.min(data.rows-1,Math.floor((e.clientY-$('#names').getBoundingClientRect().top)/U)));if(t!==dragging){order(dragging,t);dragging=t;drawGrid()}};
   h.onpointerup=h.onpointercancel=()=>{dragging=null;set(key,data);drawGrid()};
   h.addEventListener('touchstart',e=>e.stopPropagation())}}
+/* სახელზე მარცხნივ გასმა: წაშლა */
+let nx0,ny0;const nm=$('#names');
+nm.addEventListener('touchstart',e=>{e.stopPropagation();nx0=e.touches[0].clientX;ny0=e.touches[0].clientY},{passive:true});
+nm.addEventListener('touchend',e=>{e.stopPropagation();const t=e.changedTouches[0],dx=t.clientX-nx0;if(Math.abs(t.clientY-ny0)>30)return;document.querySelector('.del')?.remove();
+ const r=Math.floor((ny0-nm.getBoundingClientRect().top)/U);if(dx>-40||r<0||r>=data.rows)return;e.preventDefault();
+ const b=document.createElement('button');b.className='del';b.textContent=L('Delete','წაშლა');b.style.cssText=`top:${nm.offsetTop+r*U}px;height:${U}px`;$('#table').append(b);
+ b.onclick=async()=>{b.remove();const d=data,k=key;if(!await ask(L('Delete this habit? You will lose its progress.','ნამდვილად გსურთ წაშლა? წაშლით დაკარგავთ პროგრესს.'))||k!==key)return;
+  order(r,d.rows-1);const z=d.rows-1;for(const p of ['names','must','from','g'])delete d[p]?.[z];for(const c in d.x)if(+c.split(',')[0]===z)delete d.x[c];
+  d.ink=d.ink.filter(s=>s[1]<z);d.rows=Math.max(2,z);await set(k,d);drawGrid()}});
 $('#names').onclick=e=>tap(e,0);$('#grid').onclick=e=>tap(e,4);
 
 /* Pencil (ან მაუსი) წერს/შლის, თითი სქროლავს */
@@ -217,11 +217,9 @@ $('#menu h1').textContent=year;
 M.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>open(i);$('#months').append(b)});
 words();$('#title').onclick=$('#back').onclick=menu;
 
-$('#plus').onclick=()=>{data.rows++;set(key,data);drawGrid()};
-$('#minus').onclick=async()=>{if(data.rows<2||!await confirmBox('ნამდვილად გსურთ ბოლო რიგის წაშლა?'))return;data.rows--;data.ink=data.ink.filter(s=>s[1]<data.rows);for(const p of ['names','must','from','g'])delete data[p]?.[data.rows];for(const k in data.x)if(+k.split(',')[0]>=data.rows)delete data.x[k];set(key,data);drawGrid()};
 const marks=()=>{$('.mode').classList.toggle('on',!draw);
  document.querySelectorAll('.pen,.era').forEach(b=>b.classList.toggle('on',draw&&erasing===b.classList.contains('era')));
- $('#pad').style.pointerEvents=draw?'auto':'none';$('#text').readOnly=$('#head').readOnly=draw;if(draw){$('#text').blur();$('#head').blur()}};
+ $('#pad').style.pointerEvents=draw?'auto':'none';$('#text').contentEditable=!draw;if(draw)$('#text').blur()};
 $('.mode').onclick=()=>{draw=false;marks()};
 document.querySelectorAll('.pen,.era').forEach(b=>b.onclick=()=>{erasing=b.classList.contains('era');draw=true;marks()});
 const month_=n=>n.m??(d=>d.getFullYear()+'-'+d.getMonth())(new Date(n.id));
@@ -230,35 +228,42 @@ function drawNotes(){const el=$('#notes');el.innerHTML='';for(const n of notes.f
  const b=document.createElement('div');b.className='box prev';b.innerHTML=`<span><b></b><button>${$('.pen').innerHTML}</button><button><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg></button></span><div class="sc"><section><div></div><canvas></canvas></section></div>`;el.append(b);
  b.querySelectorAll('button')[1].onclick=async e=>{e.stopPropagation();if(!await ask(L('Delete this note?','ნამდვილად გსურთ წაშლა?')))return;notes=notes.filter(m=>m.id!==n.id);await set('notes',notes);drawNotes()};
  b.querySelector('b').textContent=new Date(n.id).toLocaleString(ui.lang==='ka'?'ka-GE':'en-GB',{dateStyle:'medium',timeStyle:'short'});
- const sec=b.querySelector('section'),t=sec.firstChild,w=sec.clientWidth;t.style.setProperty('--f',w*.022+'px');t.textContent=n.text||'';if(n.head&&n.title){const H=document.createElement('h4');H.textContent=n.title;H.style.fontSize=w*.028+'px';sec.prepend(H)}
+ const sec=b.querySelector('section'),t=sec.firstChild,w=sec.clientWidth;t.style.setProperty('--f',w*.022+'px');t.innerHTML=htmlOf(n);
  const h=Math.max(60,t.offsetTop+t.offsetHeight,low(n.ink)*w+12);sec.style.height=h+'px';strokes(size(sec.lastChild,w,h),n.ink,w);b.onclick=()=>openNote(n)}
- $('#add').textContent=L('How did the day go? Write what worked, what got in the way, or just what you remember. Every day is a new start.','როგორ ჩაიარა დღემ? ჩაწერე, რა გამოგივიდა, რა შეგიშალა ხელი ან რა დაგამახსოვრდა. ყოველი დღე ახალი დასაწყისია.')}
+ $('#add').innerHTML='<b>'+L('New note','ახალი ნოუთი')+'</b>'+L('How did the day go?','როგორ ჩაიარა დღემ?')}
 const wrap=$('#wrap'),thumb=$('#thumb'),track=$('#track');
 function place(){const h=track.clientHeight,t=Math.max(40,h*wrap.clientHeight/wrap.scrollHeight),m=wrap.scrollHeight-wrap.clientHeight;thumb.style.height=t+'px';thumb.style.top=(m>0?wrap.scrollTop/m*(h-t):0)+'px'}
 wrap.onscroll=place;$('#up').onclick=()=>wrap.scrollBy({top:-200,behavior:'smooth'});$('#down').onclick=()=>wrap.scrollBy({top:200,behavior:'smooth'});
 const drag=e=>{const b=track.getBoundingClientRect(),t=thumb.offsetHeight,f=Math.min(1,Math.max(0,(e.clientY-b.top-t/2)/(b.height-t)));wrap.scrollTop=f*(wrap.scrollHeight-wrap.clientHeight)};
 track.onpointerdown=e=>{track.setPointerCapture(e.pointerId);drag(e)};track.onpointermove=e=>{if(track.hasPointerCapture(e.pointerId))drag(e)};
 function drawPad(){const c=$('#pad'),w=parseFloat(c.style.width),x=size(c,w,parseFloat(c.style.height));strokes(x,cur.ink,w)}
-function heading(){const w=wrap.clientWidth,h=$('#head'),H=cur.head?w*.058:0;h.hidden=!cur.head;h.value=cur.title||'';h.style.fontSize=w*.028+'px';h.style.height=H+'px';h.placeholder=L('Title','სათაური');$('#text').style.top=H+'px';$('#text').style.height=`calc(100% - ${H}px)`;$('.hd').style.opacity=cur.head?.9:.3}
-$('.hd').onclick=()=>{cur.head=!cur.head;draw=false;marks();heading();if(cur.head)$('#head').focus()};
-$('#head').oninput=()=>cur.title=$('#head').value;
-function fit(){const w=wrap.clientWidth;size($('#pad'),w,w*cur.ratio);heading();$('#text').style.setProperty('--f',w*.022*(ui.size||1)+'px');drawPad();place()}
-$('#text').oninput=()=>{const t=$('#text');cur.text=t.value;if(t.scrollHeight>t.clientHeight+2){cur.ratio=t.scrollHeight/wrap.clientWidth+.3;fit()}};
+/* ტექსტის გასუფთავება: რჩება მხოლოდ აბზაცები და bold */
+function clean(html){const walk=n=>[...n.childNodes].map(c=>{if(c.nodeType===3)return esc(c.data);if(c.nodeType!==1||/^(SCRIPT|STYLE)$/.test(c.tagName))return'';
+  if(c.tagName==='BR')return'<br>';let t=walk(c);if(/^(B|STRONG)$/.test(c.tagName)||/bold|[6-9]00/.test(c.style.fontWeight))t='<b>'+t+'</b>';return/^(DIV|P)$/.test(c.tagName)?'<div>'+t+'</div>':t}).join('');
+ return walk(new DOMParser().parseFromString(html,'text/html').body)}
+const htmlOf=n=>n.html!==undefined?clean(n.html):(n.head&&n.title?'<div><b>'+esc(n.title)+'</b></div>':'')+esc(n.text||'').replace(/\n/g,'<br>');
+const boldState=()=>$('.hd').style.opacity=document.queryCommandState('bold')?.9:.3;
+$('.hd').onpointerdown=e=>e.preventDefault();
+$('.hd').onclick=()=>{if(draw){draw=false;marks()}const t=$('#text');if(document.activeElement!==t)t.focus();document.execCommand('bold');cur.html=t.innerHTML;boldState()};
+document.addEventListener('selectionchange',()=>{if(!$('#note').hidden)boldState()});
+function fit(){const w=wrap.clientWidth;size($('#pad'),w,w*cur.ratio);$('#text').style.setProperty('--f',w*.022*(ui.size||1)+'px');drawPad();place()}
+$('#text').oninput=()=>{const t=$('#text');cur.html=t.innerHTML;if(t.offsetHeight>$('#pad').clientHeight){cur.ratio=t.offsetHeight/wrap.clientWidth+.3;fit()}};
+$('#text').onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
 /* ბოლოში წერისას ფურცელი გრძელდება */
 function grow(){const low=Math.max(0,...cur.ink.flatMap(s=>s.filter((_,i)=>i%2))),view=wrap.clientHeight/wrap.clientWidth;if(low>cur.ratio-view*.3){cur.ratio=low+view*.6;fit()}}
-function openNote(n){$('#note').hidden=false;cur=n?{...n,ink:n.ink.map(s=>[...s])}:{id:Date.now(),ink:[],ratio:0,m:key};$('#text').value=cur.text||'';draw=false;was=JSON.stringify([cur.text||'',cur.ink,cur.head?cur.title||'':'']);
+function openNote(n){$('#note').hidden=false;cur=n?{...n,ink:n.ink.map(s=>[...s])}:{id:Date.now(),ink:[],ratio:0,m:key};cur.html=htmlOf(cur);$('#text').innerHTML=cur.html;draw=false;was=JSON.stringify([cur.html,cur.ink]);
  cur.ratio=Math.max(cur.ratio,wrap.clientHeight/wrap.clientWidth);fit();wrap.scrollTop=0;marks()}
 pencil($('#pad'),()=>$('#pad').clientWidth,()=>cur.ink,drawPad,grow,0,()=>draw);
 $('#add').onclick=()=>openNote();
 let was;
-async function closeNote(save){const changed=JSON.stringify([cur.text||'',cur.ink,cur.head?cur.title||'':''])!==was;
+async function closeNote(save){const changed=JSON.stringify([cur.html,cur.ink])!==was;
  if(changed){const yes=await ask(L('Save changes?','შევინახო ცვლილებები?'));if(!yes&&save)return;if(yes){notes=notes.filter(n=>n.id!==cur.id);notes.push(cur);await set('notes',notes)}}
  $('#note').hidden=true;drawNotes()}
 /* დაჭერილ ხაზზე წერა */
-$('#text').onclick=e=>{const t=$('#text');if(draw)return;const m=document.createElement('div'),f=wrap.clientWidth*.022,p=wrap.clientWidth*.03;
- m.style.cssText=`position:absolute;visibility:hidden;width:${t.clientWidth}px;box-sizing:border-box;padding:0 ${p}px;font:300 ${f}px/1.5 Helvetica,"Noto Sans Georgian",sans-serif;white-space:pre-wrap;word-wrap:break-word`;
- m.textContent=t.value.replace(/\n$/,'\n ');$('#paper').append(m);const used=t.value?Math.round(m.offsetHeight/(f*1.5)):0,line=Math.floor((e.offsetY-p)/(f*1.5));m.remove();
- if(line>=used){t.value+='\n'.repeat(t.value?line-used+1:line);t.setSelectionRange(t.value.length,t.value.length);cur.text=t.value}};
+$('#paper').onclick=e=>{const t=$('#text');if(draw||e.target===t||t.contains(e.target))return;
+ const lh=wrap.clientWidth*.022*1.5,y=e.clientY-$('#paper').getBoundingClientRect().top,n=Math.max(0,Math.floor((y-t.offsetHeight)/lh)+1);
+ if(y>t.offsetHeight)t.innerHTML+='<div><br></div>'.repeat(n);cur.html=t.innerHTML;t.focus();const r=document.createRange(),g=getSelection();
+ r.selectNodeContents(t.lastElementChild?.tagName==='DIV'?t.lastElementChild:t);r.collapse(!!t.lastElementChild&&n>0);g.removeAllRanges();g.addRange(r)};
 $('#nd').onclick=()=>closeNote(true);$('#nx').onclick=()=>closeNote(false);
 
 const sheet=$('#sheet');let sx=null,sy,dx=0,axis,busy=false;
