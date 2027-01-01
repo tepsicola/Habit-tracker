@@ -1,112 +1,120 @@
 <!doctype html>
 <html lang="ka"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.png">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<link rel="stylesheet" crossorigin="anonymous" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;700;900&family=Noto+Sans+Georgian:wght@400;700;900&display=swap">
-<title>ჩემი ჩვევები</title>
+<title>Habit Tracker</title>
+<link rel="manifest" href="manifest.json">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Noto+Sans&family=Noto+Sans+Georgian&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#fff;--ink:#181818;--mid:#a7a7a7;--line:#d6d6d6;--mark:#555;color-scheme:light}
-:root[data-theme=dark]{--bg:#121212;--ink:#f2f2f2;--mid:#777;--line:#383838;--mark:#b3b3b3;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font-family:Figtree,'Noto Sans Georgian',system-ui,sans-serif;touch-action:pan-x pan-y;padding:calc(12px + env(safe-area-inset-top)) 16px 24px;display:flex;flex-direction:column}
-button,input,select{font:inherit;color:var(--ink);background:none;border:0;cursor:pointer}
-header{display:flex;justify-content:flex-end;gap:10px}
-.round{width:52px;height:52px;border-radius:50%;background:var(--mid);color:var(--bg);font-weight:900;font-size:1.3rem}
-h1{margin:8px 0 16px;font-size:clamp(3rem,10vw,6rem);font-weight:900}h1 small{font-size:.35em;font-weight:400}
-.wrap{overflow-x:auto}
-table{width:100%;min-width:880px;table-layout:fixed;border-collapse:collapse}
-th{font-size:.8rem;font-weight:700;height:34px;padding:0}
-th:first-child{width:160px;text-align:left;position:sticky;left:0;background:var(--bg)}
-th button{width:100%;text-align:left;font-weight:700;padding:6px 2px}
-td{border:1px solid var(--line);padding:0}
-td button{display:block;width:100%;aspect-ratio:1;min-height:0;padding:0;line-height:1;font-size:1rem;-webkit-appearance:none;appearance:none}
-.on{background:var(--mark)}.x .on{background:none}.x .on::after{content:'✕';font-weight:900}
-.today{text-decoration:underline;text-underline-offset:5px}td.today{border:2px solid var(--ink)}
-#plus{align-self:flex-start;margin:14px 0 0 160px;width:40px;height:40px;font-size:1.5rem}
-.year{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:30px}
-.year button{text-align:left;font-weight:700;font-size:1.2rem}
-.dots{display:grid;grid-template-columns:repeat(11,1fr);gap:3px;margin-top:8px}
-.dots i{aspect-ratio:1;border-radius:50%;border:1.5px solid var(--ink)}.dots i.f{background:var(--ink)}
-.years{display:flex;flex-wrap:wrap;gap:20px}.years button{font-size:2.5rem;font-weight:900}
-blockquote{margin:auto 0 0;padding-top:36px;text-align:center;font-size:clamp(1.3rem,3.5vw,2.2rem);font-weight:900}
-dialog{background:var(--bg);color:var(--ink);border:2px solid var(--ink);border-radius:20px;width:min(360px,92vw)}
-dialog>*{display:block;width:100%;margin:8px 0;text-align:left}
-dialog button,dialog input[type=text]{border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+:root{--ink:#232323;--bg:#F7F6F3}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+body{background:var(--bg);color:var(--ink);font-family:Helvetica,Arial,sans-serif;height:100vh;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-action:manipulation}
+.screen{display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) 4vw env(safe-area-inset-bottom)}
 [hidden]{display:none!important}
+main{flex:1;overflow-y:auto;min-height:0}
+#title{display:block;margin-left:auto;font-weight:700;font-size:5.2vw;padding-top:3vh}
+#nums{display:flex;font-size:1.35vw;margin:.6vw 0 .4vw}
+#nums span{text-align:center}
+canvas{display:block;touch-action:pan-y}
+.tools{display:flex;justify-content:center;gap:24px;opacity:.4;margin:6px 0}
+.tools button{min-width:44px;height:44px;font-size:22px}
+#erase{font:14px 'Noto Sans Georgian',sans-serif}
+#erase.on{text-decoration:underline;font-weight:700}
+.box{display:block;width:100%;border:1px solid var(--ink);border-radius:16px;margin:10px 0;overflow:hidden;opacity:.85}
+button.box{height:90px;font-size:28px;font-weight:300;opacity:.35}
+footer{text-align:center;padding:12px 0 18px}
+#q{font:2.4vw 'Instrument Serif',serif}
+#a{font:1.4vw 'Noto Sans',sans-serif;opacity:.7;margin-top:4px}
+#menu{align-items:center;justify-content:center;gap:28px}
+#menu h1{font-size:40px}
+#months{display:grid;grid-template-columns:repeat(3,auto);gap:8px 40px}
+#months button{font-size:20px;padding:12px;text-align:left}
+#note,#ask{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(35,35,35,.3)}
+.sheet{background:var(--bg);border-radius:20px;width:94vw;height:92%;display:flex;flex-direction:column}
+.bar{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px}
+.bar button{width:48px;height:48px;font-size:24px}
+#wrap{flex:1;min-height:0;display:flex;justify-content:center;padding:8px}
+#pad{touch-action:none}
+.dlg{background:var(--bg);border-radius:16px;padding:24px;text-align:center;font-family:'Noto Sans Georgian',sans-serif}
+.dlg button{padding:12px 28px;margin-top:12px}
 </style></head><body>
-<header><button class="round" id="streak"></button><button class="round" id="burger" aria-label="menu">☰</button></header>
-<h1 id="title"></h1>
-<main id="main"></main>
-<button class="round" id="plus">+</button>
-<blockquote id="quote"></blockquote>
-<dialog id="menu"><input type="text" id="user"><button id="madd"></button><button id="lang"></button><button id="theme"></button><button id="style"></button><button id="exp"></button><button id="impb"></button><input type="file" id="imp" accept=".json" hidden><p id="msg" role="status"></p><button id="mclose"></button></dialog>
-<dialog id="hab"><input type="text" id="name"><button id="hsave"></button><button id="hdel"></button><button id="hclose"></button></dialog>
+<div id="menu" class="screen"><h1></h1><div id="months"></div></div>
+<div id="page" class="screen" hidden>
+<button id="title"></button>
+<main><div id="nums"></div><canvas id="grid"></canvas>
+<div class="tools"><button id="minus">−</button><button id="plus">+</button><button id="erase">საშლელი</button></div>
+<button class="box" id="add">+</button><div id="notes"></div></main>
+<footer><div id="q"></div><div id="a"></div></footer></div>
+<div id="note" hidden><div class="sheet"><div class="bar"><button id="ne" style="width:auto;font:14px 'Noto Sans Georgian'">საშლელი</button><button id="nx">✕</button><button id="nd">✓</button></div><div id="wrap"><canvas id="pad"></canvas></div></div></div>
+<div id="ask" hidden><div class="dlg"><p></p><button id="no">არა</button><button id="yes"><b>დიახ</b></button></div></div>
 <script>
-const $=i=>document.getElementById(i),KEY='habits-v1';
-const p=n=>String(n).padStart(2,'0'),mk=(y,m)=>y+'-'+p(m+1),dk=(y,m,d)=>mk(y,m)+'-'+p(d);
-const key=d=>dk(d.getFullYear(),d.getMonth(),d.getDate());
-let data={habits:[],marks:{}},canSave=true;
-try{const r=localStorage.getItem(KEY);if(r)data=JSON.parse(r)}catch(e){canSave=false}
-let n=new Date(),Y=n.getFullYear(),Mo=n.getMonth(),stamp='';
-function save(){if(!canSave){$('msg').textContent='შენახვა ვერ ხერხდება.';return}try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){$('msg').textContent='ვერ შეინახა.'}}
-function editable(k){const t=new Date();if(k===key(t))return true;if(t.getHours()<3){t.setDate(t.getDate()-1);return k===key(t)}return false}
-function el(tag,text){const e=document.createElement(tag);if(text!=null)e.textContent=text;return e}
-const T={ka:{m:['იან','თებ','მარ','აპრ','მაი','ივნ','ივლ','აგვ','სექ','ოქტ','ნოე','დეკ'],h:'ჩვევა',user:'თქვენი სახელი',add:'ჩვევის დამატება',lang:'ენა: ქართული',light:'ნათელი რეჟიმი',dark:'მუქი რეჟიმი',fill:'მონიშვნა: ნაცრისფერი',x:'მონიშვნა: X',exp:'ასლის შენახვა',imp:'ასლის აღდგენა',close:'დახურვა',save:'შენახვა',del:'წაშლა',sure:'ნამდვილად? დააჭირეთ ისევ',bad:'ფაილი არასწორია.',ok:'აღდგენილია.',q:['პატარა ნაბიჯიც წინსვლაა.','დღეს საკმარისია დაწყება.','გუშინ რაც გამოგრჩა, დღეს ახალი გვერდია.','მუდმივობა ძალაზე მეტია.','ერთი უჯრა დღესაც შეავსე.']},
-en:{m:['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'],h:'HABIT',user:'Your name',add:'Add habit',lang:'Language: English',light:'Light mode',dark:'Dark mode',fill:'Mark: grey',x:'Mark: X',exp:'Save backup',imp:'Restore backup',close:'Close',save:'Save',del:'Delete',sure:'Sure? Tap again',bad:'Wrong file.',ok:'Restored.',q:['A small step still counts.','Starting is enough for today.','Today is a fresh page.','Steady beats strong.','Fill one square today.']}};
-let set={lang:'ka',theme:matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light',x:false,user:''};
-try{Object.assign(set,JSON.parse(localStorage.getItem('habits-set')))}catch(e){}
-let view='month',edit=null,armed=false;
-const t=()=>T[set.lang],cur=()=>mk(new Date().getFullYear(),new Date().getMonth());
-function keep(){try{localStorage.setItem('habits-set',JSON.stringify(set))}catch(e){}}
-function streak(){const s=new Set(Object.keys(data.marks).map(k=>k.split('|')[1])),d=new Date();let c=0;if(!s.has(key(d)))d.setDate(d.getDate()-1);while(s.has(key(d))){c++;d.setDate(d.getDate()-1)}return c}
-function draw(){
- n=new Date();stamp=key(n)+(n.getHours()<3);const L=t(),v=mk(Y,Mo),days=new Date(Y,Mo+1,0).getDate();
- document.documentElement.dataset.theme=set.theme;document.documentElement.lang=set.lang;
- $('streak').textContent=streak();$('plus').hidden=view!=='month'||v!==cur();
- $('quote').textContent='„'+L.q[Math.floor((Date.UTC(n.getFullYear(),n.getMonth(),n.getDate()))/864e5)%L.q.length]+'“';
- const title=view==='month'?[L.m[Mo],el('small',' · '+Y)]:view==='year'?[String(Y)]:[set.user||'···'];
- $('title').replaceChildren(...title);
- if(view==='years'){const w=el('div');w.className='years';const first=Math.min(n.getFullYear()-5,...data.habits.map(h=>+h.from.slice(0,4)));for(let y=first;y<=n.getFullYear()+1;y++){const b=el('button',y);b.onclick=()=>{Y=y;view='year';draw()};w.append(b)}$('main').replaceChildren(w);return}
- if(view==='year'){const done=new Set(Object.keys(data.marks).map(k=>k.split('|')[1])),w=el('div');w.className='year';
-  L.m.forEach((name,m)=>{const b=el('button',name),g=el('div');g.className='dots';for(let d=1;d<=new Date(Y,m+1,0).getDate();d++){const i=el('i');if(done.has(dk(Y,m,d)))i.className='f';g.append(i)}b.append(g);b.onclick=()=>{Mo=m;view='month';draw()};w.append(b)});$('main').replaceChildren(w);return}
- const table=el('table'),head=el('tr');table.className=set.x?'x':'';head.append(el('th',L.h));
- for(let d=1;d<=days;d++){const h=el('th',d);if(dk(Y,Mo,d)===key(n))h.className='today';head.append(h)}table.append(head);
- data.habits.filter(h=>h.from<=v&&(!h.to||v<h.to)).forEach(h=>{const tr=el('tr'),th=el('th'),nm=el('button',h.name);nm.onclick=()=>{if(v===cur())open(h)};th.append(nm);tr.append(th);
-  for(let d=1;d<=days;d++){const k=dk(Y,Mo,d),id=h.id+'|'+k,td=el('td'),b=el('button');if(data.marks[id])b.className='on';b.disabled=!editable(k);b.setAttribute('aria-label',h.name+' '+d);if(k===key(n))td.className='today';
-   b.onclick=()=>{if(!editable(k))return draw();if(data.marks[id])delete data.marks[id];else data.marks[id]=1;save();draw()};td.append(b);tr.append(td)}table.append(tr)});
- const w=$('main').querySelector('.wrap'),left=w?w.scrollLeft:0,box=el('div');box.className='wrap';box.append(table);$('main').replaceChildren(box);box.scrollLeft=left;
-}
-function open(h){edit=h;armed=false;const L=t();$('name').value=h?h.name:'';$('name').placeholder=L.add;$('hsave').textContent=L.save;$('hdel').textContent=L.del;$('hdel').hidden=!h;$('hclose').textContent=L.close;$('hab').showModal()}
-$('hsave').onclick=()=>{const name=$('name').value.trim();if(!name)return;if(edit)edit.name=name;else data.habits.push({id:'h'+Date.now(),name,from:cur(),to:null});save();$('hab').close();draw()};
-$('hdel').onclick=()=>{if(!armed){armed=true;$('hdel').textContent=t().sure;return}if(edit.from===cur())data.habits=data.habits.filter(a=>a!==edit);else edit.to=cur();save();$('hab').close();draw()};
-$('hclose').onclick=()=>$('hab').close();
-function menu(){const L=t();$('user').value=set.user;$('user').placeholder=L.user;$('madd').textContent=L.add;$('lang').textContent=L.lang;$('theme').textContent=set.theme==='dark'?L.dark:L.light;$('style').textContent=set.x?L.x:L.fill;$('exp').textContent=L.exp;$('impb').textContent=L.imp;$('mclose').textContent=L.close}
-const change=f=>()=>{f();keep();menu();draw()};
-$('burger').onclick=()=>{$('msg').textContent='';menu();$('menu').showModal()};
-$('user').oninput=e=>{set.user=e.target.value;keep()};
-$('lang').onclick=change(()=>set.lang=set.lang==='ka'?'en':'ka');
-$('theme').onclick=change(()=>set.theme=set.theme==='dark'?'light':'dark');
-$('style').onclick=change(()=>set.x=!set.x);
-$('mclose').onclick=()=>{$('menu').close();draw()};
-const goNow=()=>{const d=new Date();Y=d.getFullYear();Mo=d.getMonth()};
-$('plus').onclick=()=>open(null);
-$('madd').onclick=()=>{$('menu').close();goNow();view='month';draw();open(null)};
-$('exp').onclick=async()=>{const f=new File([JSON.stringify(data)],'habits-backup.json',{type:'application/json'});try{if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f]});else{const a=el('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click()}}catch(e){}};
-$('impb').onclick=()=>$('imp').click();
-let pending=null;
-$('imp').onchange=async e=>{try{const v=JSON.parse(await e.target.files[0].text());if(!Array.isArray(v.habits)||!v.marks)throw 0;const ids=new Set(data.habits.map(h=>h.id));data.habits.push(...v.habits.filter(h=>!ids.has(h.id)));Object.assign(data.marks,v.marks);save();draw();$('msg').textContent=t().ok}catch(x){$('msg').textContent=t().bad}e.target.value=''};
-setInterval(()=>{const d=new Date();if(key(d)+(d.getHours()<3)!==stamp)draw()},30000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
-const out=()=>{view=view==='month'?'year':'years';draw()};
-$('title').onclick=out;
-let x0=null,y0=0,d0=0,pinched=false;
-const dist=e=>Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);
-document.addEventListener('touchstart',e=>{if(document.querySelector('dialog[open]'))return;if(e.touches.length===2){d0=dist(e);x0=null;pinched=false;return}const w=e.target.closest('.wrap');x0=w&&w.scrollWidth>w.clientWidth?null:e.touches[0].clientX;y0=e.touches[0].clientY});
-document.addEventListener('touchmove',e=>{if(e.touches.length===2&&d0&&!pinched&&dist(e)/d0<.7){pinched=true;out()}});
-document.addEventListener('touchend',e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<70||Math.abs(dx)<Math.abs(dy)*1.5||view==='years')return;const step=dx<0?1:-1,d=new Date(view==='year'?Y+step:Y,view==='year'?Mo:Mo+step,1);Y=d.getFullYear();Mo=d.getMonth();draw()});
-document.addEventListener('gesturestart',e=>e.preventDefault());
-draw();
-if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();
-if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+const $=s=>document.querySelector(s),INK='#232323';
+const M='January February March April May June July August September October November December'.split(' ');
+const Q=[["Waste no more time arguing what a good man should be. Be one.","Marcus Aurelius"],["First say to yourself what you would be; and then do what you have to do.","Epictetus"],["It is not that we have a short time to live, but that we waste a lot of it.","Seneca"],["He who has a why to live can bear almost any how.","Friedrich Nietzsche"],["If it is not right, do not do it; if it is not true, do not say it.","Marcus Aurelius"],["While we are postponing, life speeds by.","Seneca"],["No great thing is created suddenly.","Epictetus"],["Become who you are.","Friedrich Nietzsche"],["What stands in the way becomes the way.","Marcus Aurelius"],["As long as you live, keep learning how to live.","Seneca"],["One must still have chaos in oneself to give birth to a dancing star.","Friedrich Nietzsche"],["Men are disturbed not by things, but by the views which they take of them.","Epictetus"]];
+const db=new Promise((ok,no)=>{const r=indexedDB.open('habits-ink',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=no});
+const io=async(mode,f)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('kv',mode),r=f(t.objectStore('kv'));t.oncomplete=()=>ok(r.result);t.onerror=no})};
+const get=k=>io('readonly',s=>s.get(k)),set=(k,v)=>io('readwrite',s=>s.put(v,k));
+let year=new Date().getFullYear(),month=0,data,key,notes=[],cur,erasing=false,U=1,days=31,token=0;
+
+function confirmBox(text){return new Promise(ok=>{$('#ask p').textContent=text;$('#ask').hidden=false;
+ const done=v=>{$('#ask').hidden=true;ok(v)};$('#yes').onclick=()=>done(true);$('#no').onclick=()=>done(false)})}
+function size(c,w,h){const r=devicePixelRatio||1;c.width=w*r;c.height=h*r;c.style.width=w+'px';c.style.height=h+'px';const x=c.getContext('2d');x.scale(r,r);return x}
+function strokes(x,list,u,w){x.strokeStyle=INK;x.lineWidth=w;x.lineCap=x.lineJoin='round';
+ for(const s of list){x.beginPath();x.moveTo(s[0]*u,s[1]*u);for(let i=0;i<s.length;i+=2)x.lineTo(s[i]*u,s[i+1]*u);x.stroke()}}
+function drawGrid(){const c=$('#grid'),W=$('main').clientWidth;U=W/35;const w=U*(4+days),h=U*data.rows,x=size(c,w,h+1);
+ x.strokeStyle=INK;x.globalAlpha=.7;x.lineWidth=.7;x.beginPath();
+ for(let r=0;r<=data.rows;r++){x.moveTo(0,r*U+.5);x.lineTo(w,r*U+.5)}
+ for(let i=0;i<=days;i++){const p=Math.min((4+i)*U,w-.5);x.moveTo(p,0);x.lineTo(p,h)}
+ x.moveTo(.5,0);x.lineTo(.5,h);x.stroke();x.globalAlpha=1;strokes(x,data.ink,U,1.8);
+ $('#nums').style.paddingLeft=4*U+'px';
+ $('#nums').innerHTML=Array.from({length:days},(_,i)=>`<span style="width:${U}px">${String(i+1).padStart(2,'0')}</span>`).join('')}
+
+/* Pencil (ან მაუსი) ხატავს, თითი სქროლავს */
+function pencil(c,unit,list,redraw,save){let s=null,down=false;
+ const stop=e=>{if([...e.changedTouches].some(t=>t.touchType==='stylus'))e.preventDefault()};
+ c.addEventListener('touchstart',stop,{passive:false});c.addEventListener('touchmove',stop,{passive:false});
+ const pos=e=>{const b=c.getBoundingClientRect();return[+((e.clientX-b.left)/unit()).toFixed(3),+((e.clientY-b.top)/unit()).toFixed(3)]};
+ const rub=([px,py])=>{const l=list(),r=10/unit();for(let i=l.length-1;i>=0;i--)for(let j=0;j<l[i].length;j+=2)if(Math.hypot(l[i][j]-px,l[i][j+1]-py)<r){l.splice(i,1);redraw();break}};
+ c.onpointerdown=e=>{if(e.pointerType==='touch')return;e.preventDefault();down=true;c.setPointerCapture(e.pointerId);
+  if(erasing)rub(pos(e));else{s=pos(e);list().push(s);redraw()}};
+ c.onpointermove=e=>{if(!down)return;for(const v of (e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])){if(erasing)rub(pos(v));else s.push(...pos(v))}if(!erasing)redraw()};
+ c.onpointerup=c.onpointercancel=()=>{if(down){down=false;save()}}}
+pencil($('#grid'),()=>U,()=>data.ink,drawGrid,()=>set(key,data));
+
+async function open(m){const t=++token;month=(m+12)%12;const k=year+'-'+month;let d=await get(k);
+ if(!d){d={rows:2,ink:[]};for(let i=month-1;i>=0;i--){const p=await get(year+'-'+i);if(p){d={rows:p.rows,ink:p.ink.filter(s=>s[0]<4)};break}}}
+ if(t!==token)return;key=k;data=d;days=new Date(year,month+1,0).getDate();
+ $('#menu').hidden=true;$('#page').hidden=false;$('#title').textContent=M[month];
+ $('#q').textContent='“'+Q[month][0]+'”';$('#a').textContent=Q[month][1];drawGrid();drawNotes()}
+function menu(){$('#page').hidden=true;$('#menu').hidden=false}
+$('#menu h1').textContent=year;
+M.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>open(i);$('#months').append(b)});
+$('#title').onclick=menu;
+$('#plus').onclick=()=>{data.rows++;set(key,data);drawGrid()};
+$('#minus').onclick=async()=>{if(data.rows<2||!await confirmBox('ნამდვილად გსურთ ბოლო რიგის წაშლა?'))return;data.rows--;data.ink=data.ink.filter(s=>s[1]<data.rows);set(key,data);drawGrid()};
+const toggle=()=>{erasing=!erasing;$('#erase').classList.toggle('on',erasing);$('#ne').style.textDecoration=erasing?'underline':'none'};
+$('#erase').onclick=$('#ne').onclick=toggle;
+
+function drawNotes(){const el=$('#notes');el.innerHTML='';for(const n of [...notes].sort((a,b)=>b.id-a.id)){
+ const b=document.createElement('button');b.className='box';const c=document.createElement('canvas');b.append(c);el.append(b);
+ const w=b.clientWidth-2,x=size(c,w,140);x.font='12px Helvetica';x.fillStyle=INK;x.fillText(new Date(n.id).toLocaleDateString('en-GB'),14,20);
+ const u=Math.min(w,140/n.ratio);x.translate(0,24);x.scale(.83,.83);strokes(x,n.ink,u,1.5);b.onclick=()=>openNote(n)}}
+function drawPad(){const c=$('#pad'),x=size(c,parseFloat(c.style.width),parseFloat(c.style.height));strokes(x,cur.ink,c.clientWidth,2)}
+function fit(){const box=$('#wrap'),W=box.clientWidth-16,H=box.clientHeight-16,c=$('#pad');const w=Math.min(W,H/cur.ratio);size(c,w,w*cur.ratio);drawPad()}
+function openNote(n){$('#note').hidden=false;const b=$('#wrap');
+ cur=n?{...n,ink:n.ink.map(s=>[...s])}:{id:Date.now(),ink:[],ratio:(b.clientHeight-16)/(b.clientWidth-16)};fit()}
+pencil($('#pad'),()=>$('#pad').clientWidth,()=>cur.ink,drawPad,()=>{});
+$('#add').onclick=()=>openNote();
+async function closeNote(keep){if(!await confirmBox(keep?'ნამდვილად გსურთ დამახსოვრება?':'ნამდვილად გსურთ წაშლა?'))return;
+ notes=notes.filter(n=>n.id!==cur.id);if(keep)notes.push(cur);await set('notes',notes);$('#note').hidden=true;drawNotes()}
+$('#nd').onclick=()=>closeNote(true);$('#nx').onclick=()=>closeNote(false);
+
+let sx,sy;const main=$('main');
+main.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.touchType==='stylus'||e.touches.length>1?null:t.clientX;sy=t.clientY},{passive:true});
+main.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx;if(Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(t.clientY-sy))open(month+(dx<0?1:-1))});
+onresize=()=>{if(!$('#page').hidden){drawGrid();drawNotes()}if(!$('#note').hidden)fit()};
+get('notes').then(n=>notes=n||[]);
+navigator.storage?.persist?.();
+navigator.serviceWorker?.register('sw.js');
 </script></body></html>
