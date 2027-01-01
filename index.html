@@ -13,7 +13,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;touch-
 .screen{display:flex;flex-direction:column;height:100%;padding:env(safe-area-inset-top) 4vw env(safe-area-inset-bottom)}
 [hidden]{display:none!important}
 main{flex:1;overflow-y:auto;min-height:0}
-#title{display:block;margin-left:auto;font-weight:700;font-size:5.2vw;padding-top:3vh}
+#title{display:block;margin-left:auto;font-weight:700;font-size:5.2vw}
 #nums{display:flex;font-size:1.35vw;margin:.6vw 0 .4vw}
 #nums span{text-align:center}
 canvas{display:block;touch-action:pan-y}
@@ -38,15 +38,24 @@ footer{text-align:center;padding:12px 0 18px}
 #pad{touch-action:none}
 .dlg{background:var(--bg);border-radius:16px;padding:24px;text-align:center;font-family:'Noto Sans Georgian',sans-serif}
 .dlg button{padding:12px 28px;margin-top:12px}
+nav{display:flex;gap:4px;position:absolute;left:3vw;top:calc(env(safe-area-inset-top) + 10px);z-index:2}
+nav button,.bar .pen,.bar .era{width:44px;height:44px;opacity:.3}
+button.on,.bar button.on{opacity:.9}
+svg{width:22px;height:22px;fill:none;stroke:var(--ink);stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+#page{position:relative;overflow:hidden}
+#sheet{display:flex;flex-direction:column;height:100%;touch-action:pan-y}
+#year{align-self:flex-end;font-family:"HelveticaNeue-Thin","Helvetica Neue",Helvetica,sans-serif;font-weight:100;line-height:1;padding-top:3vh}
+#title{line-height:1.1}
 </style></head><body>
 <div id="menu" class="screen"><h1></h1><div id="months"></div></div>
 <div id="page" class="screen" hidden>
-<button id="title"></button>
+<nav><button id="back" aria-label="უკან"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button class="pen on" aria-label="ფანქარი"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button><button class="era" aria-label="საშლელი"><svg viewBox="0 0 24 24"><path d="M3 16l10-10 7 7-7 7H7zM8 11l7 7M13 20h8"/></svg></button></nav>
+<div id="sheet"><div id="year"></div><button id="title"></button>
 <main><div id="nums"></div><canvas id="grid"></canvas>
-<div class="tools"><button id="minus">−</button><button id="plus">+</button><button id="erase">საშლელი</button></div>
+<div class="tools"><button id="minus">−</button><button id="plus">+</button></div>
 <button class="box" id="add">+</button><div id="notes"></div></main>
-<footer><div id="q"></div><div id="a"></div></footer></div>
-<div id="note" hidden><div class="sheet"><div class="bar"><button id="ne" style="width:auto;font:14px 'Noto Sans Georgian'">საშლელი</button><button id="nx">✕</button><button id="nd">✓</button></div><div id="wrap"><canvas id="pad"></canvas></div></div></div>
+<footer><div id="q"></div><div id="a"></div></footer></div></div>
+<div id="note" hidden><div class="sheet"><div class="bar"><button class="pen on" aria-label="ფანქარი"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></button><button class="era" aria-label="საშლელი"><svg viewBox="0 0 24 24"><path d="M3 16l10-10 7 7-7 7H7zM8 11l7 7M13 20h8"/></svg></button><button id="nx">✕</button><button id="nd">✓</button></div><div id="wrap"><canvas id="pad"></canvas></div></div></div>
 <div id="ask" hidden><div class="dlg"><p></p><button id="no">არა</button><button id="yes"><b>დიახ</b></button></div></div>
 <script>
 const $=s=>document.querySelector(s),INK='#232323';
@@ -60,47 +69,60 @@ let year=new Date().getFullYear(),month=0,data,key,notes=[],cur,erasing=false,U=
 function confirmBox(text){return new Promise(ok=>{$('#ask p').textContent=text;$('#ask').hidden=false;
  const done=v=>{$('#ask').hidden=true;ok(v)};$('#yes').onclick=()=>done(true);$('#no').onclick=()=>done(false)})}
 function size(c,w,h){const r=devicePixelRatio||1;c.width=w*r;c.height=h*r;c.style.width=w+'px';c.style.height=h+'px';const x=c.getContext('2d');x.scale(r,r);return x}
-function strokes(x,list,u,w){x.strokeStyle=INK;x.lineWidth=w;x.lineCap=x.lineJoin='round';
- for(const s of list){x.beginPath();x.moveTo(s[0]*u,s[1]*u);for(let i=0;i<s.length;i+=2)x.lineTo(s[i]*u,s[i+1]*u);x.stroke()}}
+const penW=()=>Math.max(1,innerWidth*.0135*.09);
+function strokes(x,list,u){x.strokeStyle=INK;x.lineWidth=penW();x.lineCap=x.lineJoin='round';
+ for(const s of list){x.beginPath();x.moveTo(s[0]*u,s[1]*u);for(let i=0;i<s.length;i+=2)x.lineTo(s[i]*u+.01,s[i+1]*u);x.stroke()}}
 function drawGrid(){const c=$('#grid'),W=$('main').clientWidth;U=W/35;const w=U*(4+days),h=U*data.rows,x=size(c,w,h+1);
  x.strokeStyle=INK;x.globalAlpha=.7;x.lineWidth=.7;x.beginPath();
  for(let r=0;r<=data.rows;r++){x.moveTo(0,r*U+.5);x.lineTo(w,r*U+.5)}
  for(let i=0;i<=days;i++){const p=Math.min((4+i)*U,w-.5);x.moveTo(p,0);x.lineTo(p,h)}
- x.moveTo(.5,0);x.lineTo(.5,h);x.stroke();x.globalAlpha=1;strokes(x,data.ink,U,1.8);
+ x.moveTo(.5,0);x.lineTo(.5,h);x.stroke();x.globalAlpha=1;strokes(x,data.ink,U);
  $('#nums').style.paddingLeft=4*U+'px';
  $('#nums').innerHTML=Array.from({length:days},(_,i)=>`<span style="width:${U}px">${String(i+1).padStart(2,'0')}</span>`).join('')}
 
-/* Pencil (ან მაუსი) ხატავს, თითი სქროლავს */
-function pencil(c,unit,list,redraw,save){let s=null,down=false;
- const stop=e=>{if([...e.changedTouches].some(t=>t.touchType==='stylus'))e.preventDefault()};
- c.addEventListener('touchstart',stop,{passive:false});c.addEventListener('touchmove',stop,{passive:false});
- const pos=e=>{const b=c.getBoundingClientRect();return[+((e.clientX-b.left)/unit()).toFixed(3),+((e.clientY-b.top)/unit()).toFixed(3)]};
- const rub=([px,py])=>{const l=list(),r=10/unit();for(let i=l.length-1;i>=0;i--)for(let j=0;j<l[i].length;j+=2)if(Math.hypot(l[i][j]-px,l[i][j+1]-py)<r){l.splice(i,1);redraw();break}};
- c.onpointerdown=e=>{if(e.pointerType==='touch')return;e.preventDefault();down=true;c.setPointerCapture(e.pointerId);
-  if(erasing)rub(pos(e));else{s=pos(e);list().push(s);redraw()}};
- c.onpointermove=e=>{if(!down)return;for(const v of (e.getCoalescedEvents?.().length?e.getCoalescedEvents():[e])){if(erasing)rub(pos(v));else s.push(...pos(v))}if(!erasing)redraw()};
- c.onpointerup=c.onpointercancel=()=>{if(down){down=false;save()}}}
+/* Pencil (ან მაუსი) წერს/შლის, თითი სქროლავს */
+const dense=(s,step)=>{const o=[s[0],s[1]];for(let i=2;i<s.length;i+=2){const a=s[i-2],b=s[i-1],n=Math.max(1,Math.ceil(Math.hypot(s[i]-a,s[i+1]-b)/step));for(let k=1;k<=n;k++)o.push(+(a+(s[i]-a)*k/n).toFixed(3),+(b+(s[i+1]-b)*k/n).toFixed(3))}return o};
+function pencil(c,unit,list,redraw,save){let s=null,down=false,last;
+ const pos=p=>{const b=c.getBoundingClientRect();return[(p.clientX-b.left)/unit(),(p.clientY-b.top)/unit()].map(v=>+v.toFixed(3))};
+ const rub=to=>{const r=5/unit(),path=dense([...last,...to],r/2),l=list();last=to;
+  const hit=(x,y)=>{for(let i=0;i<path.length;i+=2)if(Math.hypot(x-path[i],y-path[i+1])<r)return true};
+  const out=[];for(const st of l){const d=dense(st,r/3);let part=[],cutAny=false;
+   for(let j=0;j<d.length;j+=2){if(hit(d[j],d[j+1])){cutAny=true;if(part.length)out.push(part);part=[]}else part.push(d[j],d[j+1])}
+   if(!cutAny)out.push(st);else if(part.length)out.push(part)}
+  l.splice(0,l.length,...out);redraw()};
+ const begin=p=>{down=true;last=pos(p);if(erasing)rub(last);else{s=[...last];list().push(s);redraw()}};
+ const move=p=>{if(!down)return;if(erasing)return rub(pos(p));const q=pos(p),x=c.getContext('2d'),u=unit();
+  x.strokeStyle=INK;x.lineWidth=penW();x.lineCap='round';x.beginPath();x.moveTo(s.at(-2)*u,s.at(-1)*u);x.lineTo(q[0]*u,q[1]*u);x.stroke();s.push(...q)};
+ const end=()=>{if(down){down=false;save()}};
+ const stylus=(e,f)=>{const t=[...e.changedTouches].find(t=>t.touchType==='stylus');if(t){e.preventDefault();f(t)}};
+ c.addEventListener('touchstart',e=>stylus(e,begin),{passive:false});
+ c.addEventListener('touchmove',e=>stylus(e,move),{passive:false});
+ for(const n of ['touchend','touchcancel'])c.addEventListener(n,e=>stylus(e,end),{passive:false});
+ c.onmousedown=begin;c.onmousemove=move;addEventListener('mouseup',end)}
 pencil($('#grid'),()=>U,()=>data.ink,drawGrid,()=>set(key,data));
 
-async function open(m){const t=++token;month=(m+12)%12;const k=year+'-'+month;let d=await get(k);
+async function open(m){const t=++token;year+=Math.floor(m/12);month=(m+12)%12;const k=year+'-'+month;let d=await get(k);
  if(!d){d={rows:2,ink:[]};for(let i=month-1;i>=0;i--){const p=await get(year+'-'+i);if(p){d={rows:p.rows,ink:p.ink.filter(s=>s[0]<4)};break}}}
  if(t!==token)return;key=k;data=d;days=new Date(year,month+1,0).getDate();
- $('#menu').hidden=true;$('#page').hidden=false;$('#title').textContent=M[month];
+ $('#menu').hidden=true;$('#page').hidden=false;$('#title').textContent=M[month];fitYear();
  $('#q').textContent='“'+Q[month][0]+'”';$('#a').textContent=Q[month][1];drawGrid();drawNotes()}
-function menu(){$('#page').hidden=true;$('#menu').hidden=false}
+function fitYear(){const x=document.createElement('canvas').getContext('2d'),y=$('#year');
+ x.font='700 100px Helvetica,Arial';const target=x.measureText('ary').width*innerWidth*.052/100;
+ y.textContent=year;y.style.fontSize='100px';x.font='100 100px "Helvetica Neue",Helvetica,Arial';y.style.fontSize=100*target/x.measureText(year).width+'px'}
+function menu(){$('#menu h1').textContent=year;$('#page').hidden=true;$('#menu').hidden=false}
 $('#menu h1').textContent=year;
 M.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>open(i);$('#months').append(b)});
-$('#title').onclick=menu;
+$('#title').onclick=$('#back').onclick=menu;
 $('#plus').onclick=()=>{data.rows++;set(key,data);drawGrid()};
 $('#minus').onclick=async()=>{if(data.rows<2||!await confirmBox('ნამდვილად გსურთ ბოლო რიგის წაშლა?'))return;data.rows--;data.ink=data.ink.filter(s=>s[1]<data.rows);set(key,data);drawGrid()};
-const toggle=()=>{erasing=!erasing;$('#erase').classList.toggle('on',erasing);$('#ne').style.textDecoration=erasing?'underline':'none'};
-$('#erase').onclick=$('#ne').onclick=toggle;
+const tool=e=>{erasing=e;document.querySelectorAll('.pen').forEach(b=>b.classList.toggle('on',!e));document.querySelectorAll('.era').forEach(b=>b.classList.toggle('on',e))};
+document.querySelectorAll('.pen').forEach(b=>b.onclick=()=>tool(false));document.querySelectorAll('.era').forEach(b=>b.onclick=()=>tool(true));
 
 function drawNotes(){const el=$('#notes');el.innerHTML='';for(const n of [...notes].sort((a,b)=>b.id-a.id)){
  const b=document.createElement('button');b.className='box';const c=document.createElement('canvas');b.append(c);el.append(b);
  const w=b.clientWidth-2,x=size(c,w,140);x.font='12px Helvetica';x.fillStyle=INK;x.fillText(new Date(n.id).toLocaleDateString('en-GB'),14,20);
- const u=Math.min(w,140/n.ratio);x.translate(0,24);x.scale(.83,.83);strokes(x,n.ink,u,1.5);b.onclick=()=>openNote(n)}}
-function drawPad(){const c=$('#pad'),x=size(c,parseFloat(c.style.width),parseFloat(c.style.height));strokes(x,cur.ink,c.clientWidth,2)}
+ const u=Math.min(w,140/n.ratio);x.translate(0,24);x.scale(.83,.83);strokes(x,n.ink,u);b.onclick=()=>openNote(n)}}
+function drawPad(){const c=$('#pad'),x=size(c,parseFloat(c.style.width),parseFloat(c.style.height));strokes(x,cur.ink,c.clientWidth)}
 function fit(){const box=$('#wrap'),W=box.clientWidth-16,H=box.clientHeight-16,c=$('#pad');const w=Math.min(W,H/cur.ratio);size(c,w,w*cur.ratio);drawPad()}
 function openNote(n){$('#note').hidden=false;const b=$('#wrap');
  cur=n?{...n,ink:n.ink.map(s=>[...s])}:{id:Date.now(),ink:[],ratio:(b.clientHeight-16)/(b.clientWidth-16)};fit()}
@@ -110,9 +132,17 @@ async function closeNote(keep){if(!await confirmBox(keep?'ნამდვილ�
  notes=notes.filter(n=>n.id!==cur.id);if(keep)notes.push(cur);await set('notes',notes);$('#note').hidden=true;drawNotes()}
 $('#nd').onclick=()=>closeNote(true);$('#nx').onclick=()=>closeNote(false);
 
-let sx,sy;const main=$('main');
-main.addEventListener('touchstart',e=>{const t=e.touches[0];sx=t.touchType==='stylus'||e.touches.length>1?null:t.clientX;sy=t.clientY},{passive:true});
-main.addEventListener('touchend',e=>{if(sx==null)return;const t=e.changedTouches[0],dx=t.clientX-sx;if(Math.abs(dx)>80&&Math.abs(dx)>2*Math.abs(t.clientY-sy))open(month+(dx<0?1:-1))});
+const sheet=$('#sheet');let sx=null,sy,dx=0,axis,busy=false;
+const slide=(x,ms)=>{sheet.style.transition=ms?`transform ${ms}ms ease`:'none';sheet.style.transform=x?`translateX(${x}px)`:''};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+sheet.addEventListener('touchstart',e=>{const t=e.touches[0];sx=busy||t.touchType==='stylus'||e.touches.length>1?null:t.clientX;sy=t.clientY;dx=0;axis=null},{passive:true});
+sheet.addEventListener('touchmove',e=>{if(sx==null)return;const t=e.touches[0],x=t.clientX-sx,y=t.clientY-sy;
+ if(!axis&&Math.hypot(x,y)>12)axis=Math.abs(x)>1.5*Math.abs(y)?'x':'y';
+ if(axis==='x'){e.preventDefault();dx=x;slide(dx)}},{passive:false});
+async function release(){if(sx==null||axis!=='x')return;sx=null;const W=innerWidth;
+ if(Math.abs(dx)<W*.35)return slide(0,200);
+ busy=true;const d=dx<0?1:-1;slide(-d*W,220);await wait(220);await open(month+d);slide(d*W);sheet.offsetWidth;slide(0,220);await wait(220);busy=false}
+sheet.addEventListener('touchend',release);sheet.addEventListener('touchcancel',release);
 onresize=()=>{if(!$('#page').hidden){drawGrid();drawNotes()}if(!$('#note').hidden)fit()};
 get('notes').then(n=>notes=n||[]);
 navigator.storage?.persist?.();
